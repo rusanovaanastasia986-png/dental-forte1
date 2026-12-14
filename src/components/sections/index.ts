@@ -1,0 +1,9 @@
+export { Hero } from './Hero';
+export { About } from './About';
+export { Services } from './Services';
+export { Doctors } from './Doctors';
+export { Gallery } from './Gallery';
+export { Reviews } from './Reviews';
+export { FinalCta } from './FinalCta';
+export { BookingSection } from './BookingSection';
+export { Contacts } from './Contacts';

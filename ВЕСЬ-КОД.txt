@@ -1,0 +1,2281 @@
+================================================================================
+FILE: index.html
+================================================================================
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230E2A2B'/%3E%3Ctext x='50' y='66' font-size='44' text-anchor='middle' fill='%23C6A15B' font-family='serif'%3EД%3C/text%3E%3C/svg%3E"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Дентал Форте — премиальная стоматология. Лечение без боли, имплантация, виниры и цифровая диагностика. Запишитесь на консультацию."
+    />
+    <meta name="theme-color" content="#0E2A2B" />
+    <title>Дентал Форте — премиальная стоматология</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+
+================================================================================
+FILE: package.json
+================================================================================
+{
+  "name": "dental-premium",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{json,js,ts,html}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"*.{json,js,ts,html}\""
+  },
+  "dependencies": {
+    "framer-motion": "^11.11.17",
+    "lucide-react": "^0.454.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
+}
+
+
+================================================================================
+FILE: vite.config.ts
+================================================================================
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+});
+
+
+================================================================================
+FILE: tailwind.config.ts
+================================================================================
+import type { Config } from 'tailwindcss';
+
+export default {
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        ink: '#0E2A2B',
+        teal: {
+          DEFAULT: '#1B4F4E',
+          deep: '#0E2A2B',
+        },
+        sage: '#8FA9A0',
+        mist: '#EAF0EC',
+        pearl: '#FAF7F1',
+        cream: '#F3EDE3',
+        gold: '#C6A15B',
+        golddark: '#A98748',
+      },
+      fontFamily: {
+        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+        sans: ['Manrope', 'system-ui', 'sans-serif'],
+      },
+      letterSpacing: {
+        widest2: '0.22em',
+      },
+      boxShadow: {
+        luxe: '0 24px 60px -18px rgba(14,42,43,.28)',
+        soft: '0 10px 40px -12px rgba(14,42,43,.16)',
+      },
+    },
+  },
+  plugins: [],
+} satisfies Config;
+
+
+================================================================================
+FILE: postcss.config.js
+================================================================================
+export default {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+};
+
+
+================================================================================
+FILE: tsconfig.json
+================================================================================
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src", "vite.config.ts", "tailwind.config.ts"]
+}
+
+
+================================================================================
+FILE: .prettierrc.json
+================================================================================
+{
+  "semi": true,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "printWidth": 100,
+  "tabWidth": 2
+}
+
+
+================================================================================
+FILE: src/App.tsx
+================================================================================
+import { useState } from 'react';
+import { SERVICE_OPTIONS } from './data';
+import { Header, Footer } from './components/layout';
+import { BookingModal, PrivacyModal } from './components/modals';
+import {
+  About,
+  BookingSection,
+  Contacts,
+  Doctors,
+  FinalCta,
+  Gallery,
+  Hero,
+  Reviews,
+  Services,
+} from './components/sections';
+
+export default function App() {
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [bookingService, setBookingService] = useState<string>(SERVICE_OPTIONS[0]);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+
+  /** Opens the booking modal, optionally preselecting a service. */
+  const openBooking = (service: string = SERVICE_OPTIONS[0]) => {
+    setBookingService(service);
+    setBookingOpen(true);
+  };
+
+  return (
+    <>
+      <Header onBook={openBooking} />
+
+      <main>
+        <Hero onBook={openBooking} />
+        <About onBook={openBooking} />
+        <Services onBook={openBooking} />
+        <Doctors onBook={openBooking} />
+        <Gallery />
+        <Reviews />
+        <FinalCta onBook={openBooking} />
+        <BookingSection />
+        <Contacts onBook={openBooking} />
+      </main>
+
+      <Footer onBook={openBooking} onPrivacy={() => setPrivacyOpen(true)} />
+
+      <BookingModal
+        open={bookingOpen}
+        service={bookingService}
+        onClose={() => setBookingOpen(false)}
+      />
+      <PrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+    </>
+  );
+}
+
+
+================================================================================
+FILE: src/components/booking/BookingForm.tsx
+================================================================================
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowRight, CheckCircle2, Info, Loader2, ShieldCheck } from 'lucide-react';
+import { SERVICE_OPTIONS } from '../../data';
+
+type FormStatus = 'idle' | 'sending' | 'done';
+
+interface FormErrors {
+  name?: string;
+  phone?: string;
+}
+
+interface BookingFormProps {
+  initialService?: string;
+  /** 'modal' shows an extra heading block above the fields. */
+  variant?: 'page' | 'modal';
+}
+
+/** Pure validation — kept separate from the component for readability. */
+function validate(name: string, phone: string): FormErrors {
+  const errors: FormErrors = {};
+
+  if (name.trim().length < 2) {
+    errors.name = 'Укажите имя — минимум 2 символа';
+  }
+  if (phone.replace(/\D/g, '').length < 10) {
+    errors.phone = 'Укажите телефон полностью, например +7 999 123-45-67';
+  }
+
+  return errors;
+}
+
+function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      className="mb-2 block text-[11px] font-extrabold uppercase tracking-widest text-ink/50"
+    >
+      {children}
+    </label>
+  );
+}
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="mt-2 text-[13px] font-semibold text-red-600">
+      {message}
+    </p>
+  );
+}
+
+const inputClassName =
+  'w-full rounded-2xl border border-ink/15 bg-white px-5 py-4 outline-none transition placeholder:text-ink/35 focus:border-gold focus:ring-2 focus:ring-gold/25';
+
+export function BookingForm({ initialService, variant = 'page' }: BookingFormProps) {
+  const reactId = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const fieldId = (field: string) => `${field}-${reactId}`;
+
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [service, setService] = useState(() =>
+    initialService && SERVICE_OPTIONS.includes(initialService)
+      ? initialService
+      : SERVICE_OPTIONS[0],
+  );
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [status, setStatus] = useState<FormStatus>('idle');
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const validationErrors = validate(name, phone);
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) return;
+
+    setStatus('sending');
+    // Demo submit: no backend is connected, so no data leaves the browser.
+    // Replace this timeout with a real API call when a backend exists.
+    window.setTimeout(() => setStatus('done'), 900);
+  };
+
+  const handleReset = () => {
+    setStatus('idle');
+    setName('');
+    setPhone('');
+    setErrors({});
+  };
+
+  if (status === 'done') {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.97 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="py-4 text-center"
+        role="status"
+      >
+        <CheckCircle2 className="mx-auto text-teal" size={56} />
+        <h3 className="mt-4 font-serif text-3xl font-semibold">
+          Спасибо, {name.trim().split(' ')[0]}!
+        </h3>
+        <p className="mx-auto mt-3 max-w-sm leading-relaxed text-ink/65">
+          Вы выбрали: <b>{service}</b>. Это демонстрационная форма — заявка не отправлялась на
+          сервер. Подключите backend, чтобы получать реальные обращения.
+        </p>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="mt-6 rounded-full border border-ink/20 px-6 py-3 font-bold transition hover:border-gold"
+        >
+          Отправить ещё одну
+        </button>
+      </motion.div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      {variant === 'modal' && (
+        <>
+          <p className="text-[11px] font-extrabold uppercase tracking-widest2 text-golddark">
+            Запись на приём
+          </p>
+          <h3 className="mt-2 font-serif text-[32px] font-semibold leading-tight">
+            Первый шаг к новой улыбке
+          </h3>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink/60">
+            Перезвоним в течение 15 минут в рабочее время и подберём удобное окно.
+          </p>
+        </>
+      )}
+      {variant === 'page' && (
+        <h3 className="font-serif text-3xl font-semibold">Записаться на консультацию</h3>
+      )}
+
+      <div className="mt-6 space-y-4">
+        <div>
+          <FieldLabel htmlFor={fieldId('name')}>Ваше имя</FieldLabel>
+          <input
+            id={fieldId('name')}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Как к вам обращаться?"
+            autoComplete="name"
+            aria-invalid={Boolean(errors.name)}
+            className={inputClassName}
+          />
+          <FieldError message={errors.name} />
+        </div>
+
+        <div>
+          <FieldLabel htmlFor={fieldId('phone')}>Телефон</FieldLabel>
+          <input
+            id={fieldId('phone')}
+            type="tel"
+            inputMode="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            placeholder="+7 (___) ___-__-__"
+            autoComplete="tel"
+            aria-invalid={Boolean(errors.phone)}
+            className={inputClassName}
+          />
+          <FieldError message={errors.phone} />
+        </div>
+
+        <div>
+          <FieldLabel htmlFor={fieldId('service')}>Желаемая услуга</FieldLabel>
+          <select
+            id={fieldId('service')}
+            value={service}
+            onChange={(event) => setService(event.target.value)}
+            className={inputClassName}
+          >
+            {SERVICE_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        disabled={status === 'sending'}
+        className="group mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-ink py-4 font-bold text-white shadow-luxe transition hover:bg-golddark disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+      >
+        {status === 'sending' ? (
+          <>
+            <Loader2 className="animate-spin" size={18} /> Отправляем…
+          </>
+        ) : (
+          <>
+            Записаться на консультацию
+            <ArrowRight size={18} className="transition group-hover:translate-x-1" />
+          </>
+        )}
+      </button>
+
+      <p className="mt-4 flex gap-2 text-[12.5px] leading-snug text-ink/45">
+        <ShieldCheck size={16} className="mt-0.5 shrink-0 text-gold" />
+        <span>
+          Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности. Данные не передаются
+          третьим лицам.
+        </span>
+      </p>
+      <p className="mt-2 flex gap-2 text-[12.5px] leading-snug text-golddark">
+        <Info size={16} className="mt-0.5 shrink-0" />
+        <span>
+          Демо-режим: форма никуда не отправляет данные — подключите backend для реальных заявок.
+        </span>
+      </p>
+    </form>
+  );
+}
+
+
+================================================================================
+FILE: src/components/booking/index.ts
+================================================================================
+export { BookingForm } from './BookingForm';
+
+
+================================================================================
+FILE: src/components/layout/Footer.tsx
+================================================================================
+import { NAV_LINKS, PHONE_DISPLAY, PHONE_HREF, WORKING_HOURS } from '../../data';
+import type { BookHandler } from '../ui';
+
+interface FooterProps {
+  onBook: BookHandler;
+  onPrivacy: () => void;
+}
+
+export function Footer({ onBook, onPrivacy }: FooterProps) {
+  return (
+    <footer className="bg-ink text-white">
+      <div className="container-x py-14">
+        <div className="grid gap-10 border-b border-white/10 pb-12 md:grid-cols-4">
+          <div className="md:col-span-2">
+            <div className="flex items-center gap-3">
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-white/10 font-serif text-xl text-gold">
+                Д
+              </span>
+              <span className="font-serif text-[22px] font-semibold">Дентал Форте</span>
+            </div>
+            <p className="mt-4 max-w-sm leading-relaxed text-white/55">
+              Премиальная стоматология: лечение без боли, цифровая диагностика и честные цены.
+            </p>
+          </div>
+
+          <nav aria-label="Навигация в подвале">
+            <p className="text-[11px] font-extrabold uppercase tracking-widest2 text-gold">
+              Навигация
+            </p>
+            <ul className="mt-4 space-y-2.5 text-white/65">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}>
+                  <a className="transition hover:text-gold" href={link.href}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-widest2 text-gold">
+              Контакты
+            </p>
+            <ul className="mt-4 space-y-2.5 text-white/65">
+              <li>ул. Тверская, 12 (демо)</li>
+              <li>
+                <a href={PHONE_HREF} className="font-bold text-white hover:text-gold">
+                  {PHONE_DISPLAY}
+                </a>
+              </li>
+              <li>{WORKING_HOURS}</li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onBook()}
+                  className="font-bold text-gold hover:underline"
+                >
+                  Записаться на консультацию
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-center justify-between gap-4 pt-8 text-[13px] text-white/45 sm:flex-row">
+          <p>
+            © 2011–2026 «Дентал Форте». Демонстрационный сайт. Имеются противопоказания — необходима
+            консультация специалиста.
+          </p>
+          <button
+            type="button"
+            onClick={onPrivacy}
+            className="shrink-0 underline-offset-4 transition hover:text-gold hover:underline"
+          >
+            Политика конфиденциальности
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+
+================================================================================
+FILE: src/components/layout/Header.tsx
+================================================================================
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronRight, Menu, Phone, X } from 'lucide-react';
+import { NAV_LINKS, PHONE_DISPLAY, PHONE_HREF } from '../../data';
+import { useBodyLock, useScrolledPast } from '../../hooks';
+import { cx, type BookHandler } from '../ui';
+
+const HEADER_HEIGHT = 'h-[72px]';
+
+function Logo() {
+  return (
+    <a href="#top" className="flex items-center gap-3" aria-label="Дентал Форте — на главную">
+      <span className="grid h-11 w-11 place-items-center rounded-full bg-ink font-serif text-xl text-gold">
+        Д
+      </span>
+      <span className="leading-none">
+        <span className="block font-serif text-[19px] font-semibold tracking-wide">
+          Дентал Форте
+        </span>
+        <span className="mt-1 block text-[10px] font-bold uppercase tracking-widest2 text-golddark">
+          стоматология
+        </span>
+      </span>
+    </a>
+  );
+}
+
+function DesktopNav() {
+  return (
+    <nav className="hidden items-center gap-8 lg:flex" aria-label="Основная навигация">
+      {NAV_LINKS.map((link) => (
+        <a
+          key={link.href}
+          href={link.href}
+          className="group relative text-[13px] font-bold uppercase tracking-[0.12em] text-ink/70 transition hover:text-ink"
+        >
+          {link.label}
+          <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-gold transition-all duration-300 group-hover:w-full" />
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+interface MobileMenuProps {
+  open: boolean;
+  onClose: () => void;
+  onBook: BookHandler;
+}
+
+function MobileMenu({ open, onClose, onBook }: MobileMenuProps) {
+  useBodyLock(open);
+
+  const handleBook = () => {
+    onClose();
+    onBook();
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-[60] flex flex-col bg-ink text-pearl lg:hidden"
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.35 }}
+        >
+          <div className={cx('flex items-center justify-between px-5', HEADER_HEIGHT)}>
+            <span className="font-serif text-xl">Дентал Форте</span>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Закрыть меню"
+              className="grid h-11 w-11 place-items-center rounded-full border border-white/20"
+            >
+              <X />
+            </button>
+          </div>
+
+          <nav
+            className="flex flex-1 flex-col justify-center gap-1 px-8"
+            aria-label="Мобильная навигация"
+          >
+            {NAV_LINKS.map((link, index) => (
+              <motion.a
+                key={link.href}
+                href={link.href}
+                onClick={onClose}
+                initial={{ opacity: 0, x: -18 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.06 * index }}
+                className="flex items-center justify-between border-b border-white/10 py-5 font-serif text-3xl"
+              >
+                {link.label}
+                <ChevronRight className="text-gold" />
+              </motion.a>
+            ))}
+          </nav>
+
+          <div className="space-y-3 px-8 pb-10">
+            <button
+              type="button"
+              onClick={handleBook}
+              className="w-full rounded-full bg-gold py-4 font-bold text-ink"
+            >
+              Записаться на консультацию
+            </button>
+            <a href={PHONE_HREF} className="flex items-center justify-center gap-2 py-2 font-bold">
+              <Phone size={17} /> {PHONE_DISPLAY}
+            </a>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export function Header({ onBook }: { onBook: BookHandler }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const scrolled = useScrolledPast();
+
+  return (
+    <>
+      <header
+        className={cx(
+          'fixed inset-x-0 top-0 z-50 transition-all duration-500',
+          scrolled ? 'bg-pearl/90 shadow-soft backdrop-blur-xl' : 'bg-transparent',
+        )}
+      >
+        <div className={cx('container-x flex items-center justify-between', HEADER_HEIGHT)}>
+          <Logo />
+          <DesktopNav />
+
+          <div className="hidden items-center gap-5 lg:flex">
+            <a href={PHONE_HREF} className="flex items-center gap-2.5 hover:text-golddark">
+              <Phone size={16} className="text-gold" />
+              <span className="leading-tight">
+                <span className="block text-sm font-extrabold tracking-wide">{PHONE_DISPLAY}</span>
+                <span className="block text-[11px] font-semibold text-ink/50">
+                  Пн–Сб 9:00–21:00
+                </span>
+              </span>
+            </a>
+            <button
+              type="button"
+              onClick={() => onBook()}
+              className="group flex items-center gap-1 rounded-full bg-ink px-6 py-3 text-sm font-bold text-white transition hover:bg-golddark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            >
+              Записаться
+              <ChevronRight size={16} className="transition group-hover:translate-x-0.5" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Открыть меню"
+            aria-expanded={menuOpen}
+            className="grid h-11 w-11 place-items-center rounded-full border border-ink/15 lg:hidden"
+          >
+            <Menu />
+          </button>
+        </div>
+      </header>
+
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} onBook={onBook} />
+    </>
+  );
+}
+
+
+================================================================================
+FILE: src/components/layout/index.ts
+================================================================================
+export { Header } from './Header';
+export { Footer } from './Footer';
+
+
+================================================================================
+FILE: src/components/modals/BookingModal.tsx
+================================================================================
+import { BookingForm } from '../booking/BookingForm';
+import { Modal } from '../ui';
+
+interface BookingModalProps {
+  open: boolean;
+  service: string;
+  onClose: () => void;
+}
+
+export function BookingModal({ open, service, onClose }: BookingModalProps) {
+  return (
+    <Modal open={open} onClose={onClose} title="Запись на консультацию">
+      {/* Key remounts the form so a newly preselected service is applied. */}
+      <BookingForm key={service} initialService={service} variant="modal" />
+    </Modal>
+  );
+}
+
+
+================================================================================
+FILE: src/components/modals/index.ts
+================================================================================
+export { BookingModal } from './BookingModal';
+export { PrivacyModal } from './PrivacyModal';
+
+
+================================================================================
+FILE: src/components/modals/PrivacyModal.tsx
+================================================================================
+import { EMAIL } from '../../data';
+import { Modal } from '../ui';
+
+interface PrivacyModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function PrivacyModal({ open, onClose }: PrivacyModalProps) {
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Политика конфиденциальности"
+      panelClassName="max-w-2xl"
+    >
+      <h2 className="font-serif text-3xl font-semibold">Политика конфиденциальности</h2>
+      <div className="mt-5 space-y-4 leading-relaxed text-ink/70">
+        <p>
+          <b>Демонстрационный текст.</b> Замените его на утверждённую политику клиники перед
+          запуском сайта.
+        </p>
+        <p>
+          Мы обрабатываем имя и номер телефона только для записи на приём и обратной связи. Данные
+          хранятся на защищённых серверах, не передаются третьим лицам в маркетинговых целях и
+          удаляются по запросу.
+        </p>
+        <p>
+          Отправляя форму, вы даёте согласие на обработку персональных данных. Вы можете отозвать
+          согласие, написав на {EMAIL}.
+        </p>
+      </div>
+    </Modal>
+  );
+}
+
+
+================================================================================
+FILE: src/components/sections/About.tsx
+================================================================================
+import { ArrowRight, BadgeCheck, Microscope, ScanLine, type LucideIcon } from 'lucide-react';
+import { IMAGES } from '../../data';
+import { Eyebrow, Img, Reveal, type BookHandler } from '../ui';
+
+interface Feature {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+}
+
+const FEATURES: Feature[] = [
+  {
+    icon: Microscope,
+    title: 'Лечение под микроскопом',
+    text: 'Видим то, что не видно глазом: каналы, трещины и края реставраций.',
+  },
+  {
+    icon: ScanLine,
+    title: 'Цифровая диагностика',
+    text: '3D-томография и внутриротовой скан вместо слепков — за 10 минут.',
+  },
+  {
+    icon: BadgeCheck,
+    title: 'Гарантия по договору',
+    text: 'До 5 лет на пломбы и коронки, пожизненно — на импланты.',
+  },
+];
+
+export function About({ onBook }: { onBook: BookHandler }) {
+  return (
+    <section id="about" className="container-x py-20 lg:py-28">
+      <div className="grid items-center gap-12 lg:grid-cols-12">
+        <Reveal className="relative lg:col-span-6">
+          <div className="overflow-hidden rounded-[28px] shadow-luxe">
+            <Img
+              src={IMAGES.aboutClinic}
+              alt="Интерьер кабинета стоматологии"
+              className="aspect-[4/3] w-full object-cover transition duration-700 hover:scale-[1.04]"
+            />
+          </div>
+          <div className="absolute -bottom-8 -right-2 hidden w-56 overflow-hidden rounded-[22px] border-4 border-pearl shadow-luxe sm:block lg:-right-8">
+            <Img
+              src={IMAGES.aboutConsultation}
+              alt="Консультация врача с пациентом"
+              className="aspect-square w-full object-cover"
+            />
+          </div>
+          <span className="absolute -left-3 top-6 rounded-full bg-ink px-5 py-2.5 font-serif italic text-white shadow-luxe">
+            с 2011 года
+          </span>
+        </Reveal>
+
+        <div className="lg:col-span-6 lg:pl-10">
+          <Reveal>
+            <Eyebrow>О клинике</Eyebrow>
+            <h2 className="mt-4 font-serif text-4xl font-semibold leading-[1.12] lg:text-5xl">
+              Тишина, точность
+              <br />и <em className="italic text-golddark">уважение</em> к вашему времени
+            </h2>
+            <p className="mt-5 max-w-xl leading-relaxed text-ink/65">
+              Мы намеренно не гонимся за потоком: один кабинет — один пациент, план лечения
+              фиксируем в договоре, а каждый этап показываем на экране 3D-снимка.
+            </p>
+          </Reveal>
+
+          <div className="mt-9 space-y-5">
+            {FEATURES.map((feature, index) => {
+              const Icon = feature.icon;
+              return (
+                <Reveal key={feature.title} delay={index * 0.08}>
+                  <div className="flex gap-4">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-mist text-teal">
+                      <Icon />
+                    </span>
+                    <span>
+                      <span className="block font-extrabold">{feature.title}</span>
+                      <span className="mt-1 block leading-relaxed text-ink/60">{feature.text}</span>
+                    </span>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+
+          <Reveal delay={0.25}>
+            <button
+              type="button"
+              onClick={() => onBook()}
+              className="group mt-10 inline-flex items-center gap-2 font-extrabold text-golddark"
+            >
+              Назначить визит
+              <ArrowRight size={18} className="transition group-hover:translate-x-1" />
+            </button>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+================================================================================
+FILE: src/components/sections/BookingSection.tsx
+================================================================================
+import { CheckCircle2 } from 'lucide-react';
+import { BookingForm } from '../booking/BookingForm';
+import { Eyebrow, Reveal } from '../ui';
+
+const PERKS = [
+  '15 минут — и окно подобрано',
+  'Без предоплаты за консультацию',
+  'Напоминание о визите накануне',
+] as const;
+
+export function BookingSection() {
+  return (
+    <section id="booking" className="container-x pb-20 lg:pb-28">
+      <Reveal>
+        <div className="grid overflow-hidden rounded-[32px] bg-white shadow-luxe lg:grid-cols-12">
+          <div className="bg-ink p-8 text-white sm:p-12 lg:col-span-5 lg:p-14">
+            <Eyebrow>Запись на приём</Eyebrow>
+            <h2 className="mt-4 font-serif text-4xl font-semibold leading-tight">
+              Оставьте заявку —
+              <br />
+              <em className="italic text-gold">мы перезвоним</em>
+            </h2>
+            <p className="mt-5 leading-relaxed text-white/65">
+              Консультация включает осмотр, 3D-снимок при необходимости и план лечения с
+              фиксированной стоимостью.
+            </p>
+            <ul className="mt-8 space-y-4">
+              {PERKS.map((perk) => (
+                <li key={perk} className="flex gap-3">
+                  <CheckCircle2 className="shrink-0 text-gold" size={20} />
+                  <span className="text-white/80">{perk}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="p-8 sm:p-12 lg:col-span-7 lg:p-14">
+            <BookingForm />
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+
+================================================================================
+FILE: src/components/sections/Contacts.tsx
+================================================================================
+import type { ReactNode } from 'react';
+import { Clock, Instagram, Mail, MapPin, Phone, Send, type LucideIcon } from 'lucide-react';
+import { ADDRESS, EMAIL, PHONE_DISPLAY, PHONE_HREF } from '../../data';
+import { Eyebrow, Reveal, type BookHandler } from '../ui';
+
+interface ContactItem {
+  icon: LucideIcon;
+  title: string;
+  content: ReactNode;
+}
+
+const CONTACT_ITEMS: ContactItem[] = [
+  {
+    icon: MapPin,
+    title: 'Адрес клиники',
+    content: <span className="text-ink/60">{ADDRESS}</span>,
+  },
+  {
+    icon: Phone,
+    title: 'Телефон',
+    content: (
+      <>
+        <a href={PHONE_HREF} className="font-extrabold text-golddark hover:underline">
+          {PHONE_DISPLAY}
+        </a>
+        <span className="block text-ink/50">демонстрационный номер</span>
+      </>
+    ),
+  },
+  {
+    icon: Clock,
+    title: 'Время работы',
+    content: (
+      <span className="text-ink/60">
+        Пн–Пт 9:00–21:00 · Сб 10:00–18:00
+        <br />
+        Вс — выходной
+      </span>
+    ),
+  },
+  {
+    icon: Mail,
+    title: 'Почта',
+    content: (
+      <a href={`mailto:${EMAIL}`} className="text-ink/65 hover:text-golddark hover:underline">
+        {EMAIL}
+      </a>
+    ),
+  },
+];
+
+interface SocialLink {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+}
+
+const SOCIAL_LINKS: SocialLink[] = [
+  { label: 'Telegram', href: 'https://t.me/', icon: Send },
+  { label: 'Instagram', href: 'https://instagram.com/', icon: Instagram },
+  { label: 'Написать письмо', href: `mailto:${EMAIL}`, icon: Mail },
+];
+
+const MAP_EMBED_URL =
+  'https://www.google.com/maps?q=%D0%A2%D0%B2%D0%B5%D1%80%D1%81%D0%BA%D0%B0%D1%8F+%D1%83%D0%BB%D0%B8%D1%86%D0%B0+12+%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0&output=embed';
+
+function ContactList() {
+  return (
+    <ul className="mt-9 space-y-6">
+      {CONTACT_ITEMS.map((item) => {
+        const Icon = item.icon;
+        return (
+          <li key={item.title} className="flex gap-4">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-mist text-teal">
+              <Icon />
+            </span>
+            <span>
+              <b className="block">{item.title}</b>
+              {item.content}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function SocialButtons({ onBook }: { onBook: BookHandler }) {
+  return (
+    <div className="mt-9 flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        onClick={() => onBook()}
+        className="rounded-full bg-ink px-7 py-3.5 font-bold text-white transition hover:bg-golddark"
+      >
+        Записаться на консультацию
+      </button>
+      {SOCIAL_LINKS.map((link) => {
+        const Icon = link.icon;
+        const isExternal = link.href.startsWith('http');
+        return (
+          <a
+            key={link.label}
+            href={link.href}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noreferrer' : undefined}
+            aria-label={link.label}
+            className="grid h-12 w-12 place-items-center rounded-full border border-ink/15 transition hover:border-gold hover:bg-gold hover:text-white"
+          >
+            <Icon size={19} />
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+function ClinicMap() {
+  return (
+    <div className="relative h-full min-h-[380px] overflow-hidden rounded-[28px] shadow-luxe">
+      <iframe
+        title="Карта: демонстрационное расположение клиники"
+        src={MAP_EMBED_URL}
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        className="absolute inset-0 h-full w-full grayscale-[35%] contrast-[1.05]"
+      />
+      <div className="pointer-events-none absolute bottom-5 left-5 rounded-2xl bg-pearl/95 px-5 py-4 shadow-luxe backdrop-blur">
+        <p className="font-serif text-lg font-semibold">Дентал Форте</p>
+        <p className="text-sm text-ink/60">м. Тверская · 3 минуты пешком</p>
+      </div>
+    </div>
+  );
+}
+
+export function Contacts({ onBook }: { onBook: BookHandler }) {
+  return (
+    <section id="contacts" className="container-x pb-20">
+      <div className="grid gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <Reveal>
+            <Eyebrow>Контакты</Eyebrow>
+            <h2 className="mt-4 font-serif text-4xl font-semibold leading-tight lg:text-5xl">
+              Мы рядом —
+              <br />в центре города
+            </h2>
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <ContactList />
+          </Reveal>
+
+          <Reveal delay={0.15}>
+            <SocialButtons onBook={onBook} />
+          </Reveal>
+        </div>
+
+        <Reveal delay={0.1} className="lg:col-span-7">
+          <ClinicMap />
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+
+================================================================================
+FILE: src/components/sections/Doctors.tsx
+================================================================================
+import { ArrowRight, Stethoscope } from 'lucide-react';
+import { DOCTORS, type Doctor } from '../../data';
+import { Eyebrow, Img, Reveal, type BookHandler } from '../ui';
+
+function DoctorCard({ doctor }: { doctor: Doctor }) {
+  return (
+    <article className="group">
+      <div className="overflow-hidden rounded-t-[999px] rounded-b-[24px] shadow-soft">
+        <Img
+          src={doctor.photo}
+          alt={`${doctor.name}, ${doctor.role}`}
+          className="aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-105"
+        />
+      </div>
+      <h3 className="mt-5 font-serif text-[22px] font-semibold">{doctor.name}</h3>
+      <p className="mt-1 text-sm font-bold text-golddark">{doctor.role}</p>
+      <p className="mt-2 flex items-center gap-2 text-sm text-ink/55">
+        <Stethoscope size={15} className="text-sage" />
+        {doctor.experience} · {doctor.specialization}
+      </p>
+    </article>
+  );
+}
+
+export function Doctors({ onBook }: { onBook: BookHandler }) {
+  return (
+    <section id="doctors" className="container-x py-20 lg:py-28">
+      <Reveal>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <Eyebrow>Наши врачи</Eyebrow>
+            <h2 className="mt-4 font-serif text-4xl font-semibold leading-tight lg:text-5xl">
+              Руки, которым
+              <br />
+              доверяют <em className="italic text-golddark">улыбки</em>
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onBook()}
+            className="group flex items-center gap-2 rounded-full border border-ink/20 px-6 py-3.5 font-bold transition hover:border-gold hover:text-golddark"
+          >
+            Подобрать врача
+            <ArrowRight size={17} className="transition group-hover:translate-x-1" />
+          </button>
+        </div>
+      </Reveal>
+
+      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {DOCTORS.map((doctor, index) => (
+          <Reveal key={doctor.name} delay={index * 0.08}>
+            <DoctorCard doctor={doctor} />
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+
+================================================================================
+FILE: src/components/sections/FinalCta.tsx
+================================================================================
+import { ArrowRight, Phone } from 'lucide-react';
+import { IMAGES, PHONE_DISPLAY, PHONE_HREF } from '../../data';
+import { Eyebrow, Img, Reveal, type BookHandler } from '../ui';
+
+export function FinalCta({ onBook }: { onBook: BookHandler }) {
+  return (
+    <section className="px-3 pb-20 sm:px-5 lg:px-8 lg:pb-28">
+      <Reveal>
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] shadow-luxe">
+          <Img
+            src={IMAGES.ctaPortrait}
+            alt="Пациентка с красивой улыбкой"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/75 to-ink/20" />
+
+          <div className="relative px-7 py-16 text-white sm:px-12 lg:px-20 lg:py-28">
+            <Eyebrow>Начните сегодня</Eyebrow>
+            <h2 className="mt-5 max-w-2xl font-serif text-[38px] font-semibold leading-[1.08] sm:text-5xl lg:text-[64px]">
+              Ваша новая улыбка начинается с <em className="italic text-gold">первого шага</em>
+            </h2>
+            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-white/75">
+              Запишитесь на консультацию и получите индивидуальный план лечения — с ценами, сроками
+              и гарантией в договоре.
+            </p>
+
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
+              <button
+                type="button"
+                onClick={() => onBook()}
+                className="group flex items-center justify-center gap-2 rounded-full bg-gold px-9 py-4 font-extrabold text-ink shadow-luxe transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              >
+                Записаться на консультацию
+                <ArrowRight size={19} className="transition group-hover:translate-x-1" />
+              </button>
+              <a
+                href={PHONE_HREF}
+                className="flex items-center justify-center gap-2 font-bold text-white/90 transition hover:text-gold"
+              >
+                <Phone size={18} /> {PHONE_DISPLAY}
+              </a>
+            </div>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+
+================================================================================
+FILE: src/components/sections/Gallery.tsx
+================================================================================
+import { useCallback, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { GALLERY_ITEMS, type GalleryItem } from '../../data';
+import { useBodyLock, useKeydown } from '../../hooks';
+import { Eyebrow, Img, Reveal, cx } from '../ui';
+
+function GalleryTile({ item, onOpen }: { item: GalleryItem; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`Открыть фото: ${item.title}`}
+      className="group relative block h-full w-full overflow-hidden rounded-[24px] shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+    >
+      <Img
+        src={item.src}
+        alt={`${item.title} — ${item.subtitle}`}
+        className="h-full w-full object-cover transition duration-[900ms] group-hover:scale-[1.06]"
+      />
+      <span className="absolute inset-0 bg-gradient-to-t from-ink/65 via-ink/0 to-transparent opacity-80 transition group-hover:opacity-100" />
+      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-left text-white">
+        <span>
+          <span className="block font-serif text-2xl font-semibold">{item.title}</span>
+          <span className="mt-1 block text-sm text-white/70">{item.subtitle}</span>
+        </span>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/40 backdrop-blur transition group-hover:bg-gold group-hover:text-ink">
+          <ArrowRight size={18} className="-rotate-45" />
+        </span>
+      </span>
+    </button>
+  );
+}
+
+const lightboxButtonClassName =
+  'grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white transition hover:bg-gold hover:text-ink';
+
+interface LightboxProps {
+  index: number | null;
+  onClose: () => void;
+  onStep: (delta: number) => void;
+}
+
+function Lightbox({ index, onClose, onStep }: LightboxProps) {
+  const isOpen = index !== null;
+
+  const handleKeydown = useCallback(
+    (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+      if (event.key === 'ArrowRight') onStep(1);
+      if (event.key === 'ArrowLeft') onStep(-1);
+    },
+    [onClose, onStep],
+  );
+
+  useBodyLock(isOpen);
+  useKeydown(isOpen, handleKeydown);
+
+  const item = index !== null ? GALLERY_ITEMS[index] : null;
+
+  return (
+    <AnimatePresence>
+      {isOpen && item && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/90 p-4 backdrop-blur"
+          role="dialog"
+          aria-modal="true"
+          aria-label={item.title}
+        >
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Закрыть"
+            className={cx(lightboxButtonClassName, 'absolute right-5 top-5')}
+          >
+            <X />
+          </button>
+          <button
+            type="button"
+            onClick={() => onStep(-1)}
+            aria-label="Предыдущее фото"
+            className={cx(
+              lightboxButtonClassName,
+              'absolute left-3 top-1/2 z-10 -translate-y-1/2 sm:left-6',
+            )}
+          >
+            <ChevronLeft />
+          </button>
+          <button
+            type="button"
+            onClick={() => onStep(1)}
+            aria-label="Следующее фото"
+            className={cx(
+              lightboxButtonClassName,
+              'absolute right-3 top-1/2 z-10 -translate-y-1/2 sm:right-6',
+            )}
+          >
+            <ChevronRight />
+          </button>
+
+          <motion.figure
+            key={index}
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="max-h-[86vh] text-center"
+          >
+            <Img
+              src={item.src}
+              alt={item.title}
+              className="mx-auto max-h-[76vh] w-auto max-w-full rounded-[20px] object-contain shadow-luxe"
+            />
+            <figcaption className="mt-4 font-serif text-xl text-white">
+              {item.title}{' '}
+              <span className="text-white/55">
+                · {index + 1} / {GALLERY_ITEMS.length}
+              </span>
+            </figcaption>
+          </motion.figure>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export function Gallery() {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  const step = useCallback((delta: number) => {
+    setActiveIndex((current) =>
+      current === null ? current : (current + delta + GALLERY_ITEMS.length) % GALLERY_ITEMS.length,
+    );
+  }, []);
+
+  return (
+    <section id="gallery" className="overflow-hidden bg-cream/60 py-20 lg:py-32">
+      <div className="container-x">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <Reveal className="lg:col-span-7">
+            <Eyebrow>Галерея</Eyebrow>
+            <h2 className="mt-4 font-serif text-4xl font-semibold leading-[1.1] lg:text-[56px]">
+              Интерьер, в котором
+              <br />
+              спокойно <em className="italic text-golddark">лечиться</em>
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1} className="lg:col-span-5">
+            <p className="max-w-md leading-relaxed text-ink/60 lg:ml-auto">
+              Светлые кабинеты, тихая зона ожидания и оборудование последнего поколения. Нажмите на
+              фотографию, чтобы рассмотреть детали.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-12 md:gap-6">
+          {GALLERY_ITEMS.map((item, index) => (
+            <Reveal
+              key={item.title}
+              delay={(index % 3) * 0.07}
+              className={cx('col-span-1', item.className)}
+            >
+              <GalleryTile item={item} onOpen={() => setActiveIndex(index)} />
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal>
+          <p className="mt-10 text-center text-sm text-ink/45">
+            Фотографии интерьера носят демонстрационный характер.
+          </p>
+        </Reveal>
+      </div>
+
+      <Lightbox index={activeIndex} onClose={() => setActiveIndex(null)} onStep={step} />
+    </section>
+  );
+}
+
+
+================================================================================
+FILE: src/components/sections/Hero.tsx
+================================================================================
+import { motion } from 'framer-motion';
+import { ArrowRight, ShieldCheck, Sparkles, Star } from 'lucide-react';
+import { IMAGES, PHONE_DISPLAY, PHONE_HREF } from '../../data';
+import { Img, type BookHandler } from '../ui';
+
+const STATS = [
+  { value: '14', label: 'лет клинике' },
+  { value: '9 800+', label: 'пациентов' },
+  { value: '4.9', label: 'рейтинг' },
+] as const;
+
+export function Hero({ onBook }: { onBook: BookHandler }) {
+  return (
+    <section id="top" className="relative overflow-hidden pt-[72px]">
+      <div
+        className="texture-dots pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full opacity-60"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -right-32 top-20 h-[480px] w-[480px] rounded-full bg-mist blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="container-x relative grid items-center gap-12 pb-16 pt-10 lg:grid-cols-12 lg:pb-24 lg:pt-16">
+        <div className="lg:col-span-6">
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/70 px-4 py-2 text-[11px] font-extrabold uppercase tracking-widest2 text-golddark"
+          >
+            <Sparkles size={14} /> Стоматология премиум-класса
+          </motion.p>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="mt-6 font-serif text-[44px] font-semibold leading-[1.04] sm:text-6xl lg:text-[76px]"
+          >
+            Улыбка, которой
+            <br />
+            вы будете <em className="italic text-golddark">гордиться</em>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="mt-6 max-w-xl text-[17px] leading-relaxed text-ink/65"
+          >
+            Лечение без боли под микроскопом, цифровая диагностика и честный план лечения — до
+            первого приёма.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center"
+          >
+            <button
+              type="button"
+              onClick={() => onBook()}
+              className="group flex items-center justify-center gap-2 rounded-full bg-ink px-8 py-4 font-bold text-white shadow-luxe transition hover:bg-golddark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            >
+              Записаться на консультацию
+              <ArrowRight size={18} className="transition group-hover:translate-x-1" />
+            </button>
+            <a
+              href={PHONE_HREF}
+              className="rounded-full border border-ink/20 bg-white/60 px-8 py-4 text-center font-bold transition hover:border-gold hover:text-golddark"
+            >
+              {PHONE_DISPLAY}
+            </a>
+          </motion.div>
+
+          <dl className="mt-12 grid max-w-lg grid-cols-3 divide-x divide-ink/10">
+            {STATS.map((stat) => (
+              <div key={stat.label} className="px-4 first:pl-0">
+                <dt className="sr-only">{stat.label}</dt>
+                <dd className="font-serif text-2xl font-semibold lg:text-3xl">{stat.value}</dd>
+                <dd className="mt-1 text-[11px] font-bold uppercase tracking-widest text-ink/50">
+                  {stat.label}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="relative lg:col-span-6">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.15, duration: 0.8 }}
+            className="relative ml-auto w-[92%] overflow-hidden rounded-t-[999px] rounded-b-[28px] shadow-luxe sm:w-[78%] lg:w-[84%]"
+          >
+            <Img
+              src={IMAGES.heroDoctor}
+              alt="Врач стоматологической клиники Дентал Форте"
+              eager
+              className="aspect-[4/5] w-full object-cover object-top"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.45 }}
+            className="absolute bottom-6 left-0 w-[58%] overflow-hidden rounded-[22px] border-4 border-pearl shadow-luxe sm:bottom-10 sm:w-[52%]"
+          >
+            <Img
+              src={IMAGES.heroTreatment}
+              alt="Лечение зубов в клинике"
+              className="aspect-[4/3] w-full object-cover"
+            />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            className="absolute -top-2 left-2 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-luxe sm:left-6"
+          >
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-mist text-teal">
+              <ShieldCheck />
+            </span>
+            <span>
+              <span className="flex text-gold" aria-hidden="true">
+                {Array.from({ length: 5 }, (_, index) => (
+                  <Star key={index} size={12} fill="currentColor" />
+                ))}
+              </span>
+              <span className="text-xs font-bold text-ink/70">4.9 · 620+ отзывов</span>
+            </span>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+================================================================================
+FILE: src/components/sections/index.ts
+================================================================================
+export { Hero } from './Hero';
+export { About } from './About';
+export { Services } from './Services';
+export { Doctors } from './Doctors';
+export { Gallery } from './Gallery';
+export { Reviews } from './Reviews';
+export { FinalCta } from './FinalCta';
+export { BookingSection } from './BookingSection';
+export { Contacts } from './Contacts';
+
+
+================================================================================
+FILE: src/components/sections/Reviews.tsx
+================================================================================
+import { Quote, Star } from 'lucide-react';
+import { REVIEWS, type Review } from '../../data';
+import { Eyebrow, Reveal, cx } from '../ui';
+
+function Stars({ count }: { count: number }) {
+  return (
+    <div className="mt-4 flex text-gold" role="img" aria-label={`${count} из 5 звёзд`}>
+      {Array.from({ length: count }, (_, index) => (
+        <Star key={index} size={16} fill="currentColor" />
+      ))}
+    </div>
+  );
+}
+
+function ReviewCard({ review, featured }: { review: Review; featured: boolean }) {
+  return (
+    <figure
+      className={cx(
+        'flex h-full flex-col rounded-[26px] p-8 shadow-soft transition duration-500 hover:-translate-y-1.5',
+        featured ? 'bg-ink text-pearl md:-translate-y-4 md:hover:-translate-y-6' : 'bg-white',
+      )}
+    >
+      <Quote className="text-gold" size={30} fill="currentColor" />
+      <Stars count={review.stars} />
+      <blockquote
+        className={cx('mt-4 flex-1 leading-relaxed', featured ? 'text-white/80' : 'text-ink/70')}
+      >
+        «{review.text}»
+      </blockquote>
+
+      <figcaption
+        className={cx(
+          'mt-7 flex items-center gap-3 border-t pt-5',
+          featured ? 'border-white/15' : 'border-ink/10',
+        )}
+      >
+        <span
+          className={cx(
+            'grid h-11 w-11 place-items-center rounded-full font-serif text-lg',
+            featured ? 'bg-gold text-ink' : 'bg-mist text-teal',
+          )}
+        >
+          {review.name.charAt(0)}
+        </span>
+        <span>
+          <span className="block font-extrabold">{review.name}</span>
+          <span className={cx('text-sm', featured ? 'text-white/55' : 'text-ink/50')}>
+            {review.service} · демонстрационный отзыв
+          </span>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function Reviews() {
+  return (
+    <section id="reviews" className="container-x py-20 lg:py-28">
+      <Reveal className="text-center">
+        <div className="flex justify-center">
+          <Eyebrow>Отзывы</Eyebrow>
+        </div>
+        <h2 className="mx-auto mt-4 max-w-2xl font-serif text-4xl font-semibold leading-tight lg:text-5xl">
+          Истории довольных пациентов
+        </h2>
+        <p className="mt-4 text-sm font-semibold uppercase tracking-widest text-ink/40">
+          Демонстрационные отзывы — реальные подтвержденные отзывы будут опубликованы после
+          получения согласий пациентов
+        </p>
+      </Reveal>
+
+      <div className="mt-12 grid gap-6 md:grid-cols-3">
+        {REVIEWS.map((review, index) => (
+          <Reveal key={review.name} delay={index * 0.1}>
+            <ReviewCard review={review} featured={index === 1} />
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+
+================================================================================
+FILE: src/components/sections/Services.tsx
+================================================================================
+import { ArrowUpRight } from 'lucide-react';
+import { SERVICES, type Service } from '../../data';
+import { Eyebrow, Reveal, type BookHandler } from '../ui';
+
+function ServiceCard({
+  service,
+  index,
+  onBook,
+}: {
+  service: Service;
+  index: number;
+  onBook: BookHandler;
+}) {
+  return (
+    <article className="group flex h-full flex-col rounded-[24px] border border-white/10 bg-white/[0.04] p-7 transition duration-500 hover:-translate-y-1.5 hover:border-gold/50 hover:bg-white/[0.07]">
+      <div className="flex items-start justify-between">
+        <span className="font-serif text-lg italic text-gold">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-white/70">
+          {service.tag}
+        </span>
+      </div>
+
+      <h3 className="mt-5 font-serif text-[26px] font-semibold leading-snug">{service.title}</h3>
+      <p className="mt-3 flex-1 leading-relaxed text-white/55">{service.description}</p>
+
+      <div className="mt-7 flex items-center justify-between border-t border-white/10 pt-5">
+        <span className="text-lg font-extrabold">{service.price}</span>
+        <button
+          type="button"
+          onClick={() => onBook(service.title)}
+          aria-label={`Записаться: ${service.title}`}
+          className="flex items-center gap-1.5 font-bold text-gold transition hover:gap-2.5"
+        >
+          Записаться <ArrowUpRight size={18} />
+        </button>
+      </div>
+    </article>
+  );
+}
+
+export function Services({ onBook }: { onBook: BookHandler }) {
+  return (
+    <section id="services" className="bg-ink py-20 text-pearl lg:py-28">
+      <div className="container-x">
+        <Reveal>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <Eyebrow>Услуги и цены</Eyebrow>
+              <h2 className="mt-4 font-serif text-4xl font-semibold leading-tight lg:text-5xl">
+                Всё для улыбки —
+                <br />в одном месте
+              </h2>
+            </div>
+            <p className="max-w-sm text-[15px] leading-relaxed text-white/55">
+              Точную стоимость называем после диагностики и фиксируем в плане лечения. Никаких
+              «вскрылось в процессе».
+            </p>
+          </div>
+        </Reveal>
+
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {SERVICES.map((service, index) => (
+            <Reveal key={service.id} delay={(index % 3) * 0.08}>
+              <ServiceCard service={service} index={index} onBook={onBook} />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+================================================================================
+FILE: src/components/ui/index.ts
+================================================================================
+export { Eyebrow, Img, Reveal, cx } from './primitives';
+export type { BookHandler } from './primitives';
+export { Modal } from './Modal';
+
+
+================================================================================
+FILE: src/components/ui/Modal.tsx
+================================================================================
+import type { ReactNode } from 'react';
+import { useCallback } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { X } from 'lucide-react';
+import { useBodyLock, useKeydown } from '../../hooks';
+import { cx } from './primitives';
+
+interface ModalProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  /** Panel width utility class. Defaults to the narrow booking size. */
+  panelClassName?: string;
+}
+
+/**
+ * Shared modal shell: backdrop, Escape-to-close, body scroll lock.
+ * Renders nothing while closed.
+ */
+export function Modal({ open, onClose, title, children, panelClassName }: ModalProps) {
+  const closeOnEscape = useCallback(
+    (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    },
+    [onClose],
+  );
+
+  useBodyLock(open);
+  useKeydown(open, closeOnEscape);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <div
+          className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-5"
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+        >
+          <motion.button
+            type="button"
+            aria-label="Закрыть"
+            onClick={onClose}
+            className="absolute inset-0 cursor-default bg-ink/60 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          />
+          <motion.div
+            initial={{ opacity: 0, y: 32 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className={cx(
+              'relative max-h-[92vh] w-full overflow-y-auto rounded-t-[28px] bg-pearl p-7 shadow-luxe sm:rounded-[28px] sm:p-9',
+              panelClassName ?? 'max-w-lg',
+            )}
+          >
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Закрыть окно"
+              className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full bg-mist transition hover:bg-cream"
+            >
+              <X size={18} />
+            </button>
+            {children}
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+
+================================================================================
+FILE: src/components/ui/primitives.tsx
+================================================================================
+import type { ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { IMAGES } from '../../data';
+
+/** Opens the booking modal; optionally preselects a service. */
+export type BookHandler = (service?: string) => void;
+
+interface RevealProps {
+  children: ReactNode;
+  /** Stagger delay in seconds. */
+  delay?: number;
+  /** Vertical travel distance in px. */
+  y?: number;
+  className?: string;
+}
+
+/** Fades/slides content in on scroll. Respects prefers-reduced-motion. */
+export function Reveal({ children, delay = 0, y = 28, className }: RevealProps) {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      className={className}
+      initial={reduceMotion ? false : { opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{
+        duration: reduceMotion ? 0 : 0.7,
+        delay,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/** Small gold label with a leading rule, used above section headings. */
+export function Eyebrow({ children }: { children: ReactNode }) {
+  return (
+    <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest2 text-golddark">
+      <span className="h-px w-10 bg-gold" aria-hidden="true" />
+      {children}
+    </p>
+  );
+}
+
+interface ImgProps {
+  src: string;
+  alt: string;
+  className?: string;
+  eager?: boolean;
+}
+
+/** Image with a graceful fallback if the source fails to load. */
+export function Img({ src, alt, className, eager = false }: ImgProps) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      className={className}
+      onError={(event) => {
+        const image = event.currentTarget;
+        if (image.src !== IMAGES.fallback) image.src = IMAGES.fallback;
+      }}
+    />
+  );
+}
+
+/** Joins truthy class names. Keeps conditional Tailwind classes readable. */
+export function cx(...classes: Array<string | false | undefined>): string {
+  return classes.filter(Boolean).join(' ');
+}
+
+
+================================================================================
+FILE: src/data/content.ts
+================================================================================
+export interface Service {
+  id: string;
+  title: string;
+  description: string;
+  price: string;
+  tag: string;
+}
+
+export const SERVICES: Service[] = [
+  {
+    id: 'therapy',
+    title: 'Лечение зубов',
+    description:
+      'Кариес, пульпит и художественная реставрация под микроскопом — бережно и без боли.',
+    price: 'от 6 900 ₽',
+    tag: 'Микроскоп',
+  },
+  {
+    id: 'implant',
+    title: 'Имплантация',
+    description:
+      'Швейцарские и немецкие системы, навигационная хирургия и пожизненная гарантия на имплант.',
+    price: 'от 29 900 ₽',
+    tag: '3D-навигация',
+  },
+  {
+    id: 'veneer',
+    title: 'Виниры и коронки',
+    description:
+      'Керамика E.max с цифровым моделированием улыбки: результат вы видите до начала лечения.',
+    price: 'от 18 900 ₽',
+    tag: 'Digital Smile',
+  },
+  {
+    id: 'ortho',
+    title: 'Ортодонтия',
+    description:
+      'Брекеты и элайнеры для взрослых и подростков с прогнозируемым результатом по 3D-снимку.',
+    price: 'от 4 900 ₽/мес',
+    tag: 'Элайнеры',
+  },
+  {
+    id: 'hygiene',
+    title: 'Профессиональная гигиена',
+    description: 'Ультразвук, Air Flow и полировка. Здоровые дёсны и свежее дыхание за один визит.',
+    price: 'от 5 900 ₽',
+    tag: 'За 60 минут',
+  },
+  {
+    id: 'kids',
+    title: 'Детская стоматология',
+    description:
+      'Адаптация без страха: игровые приёмы, лечение во сне по показаниям и заботливые врачи.',
+    price: 'от 3 900 ₽',
+    tag: 'Без слёз',
+  },
+];
+
+/** Options for the booking form's service dropdown. */
+export const SERVICE_OPTIONS: string[] = [
+  'Консультация и диагностика',
+  ...SERVICES.map((service) => service.title),
+  'Другое',
+];
+
+export interface Doctor {
+  name: string;
+  role: string;
+  experience: string;
+  specialization: string;
+  photo: string;
+}
+
+const doctorPhoto = (photoId: string): string =>
+  `https://images.unsplash.com/${photoId}?q=80&w=800&auto=format&fit=crop`;
+
+export const DOCTORS: Doctor[] = [
+  {
+    name: 'Анна Волкова',
+    role: 'Главный врач · терапевт',
+    experience: '16 лет опыта',
+    specialization: 'Микроскоп, реставрации',
+    photo: doctorPhoto('photo-1559839734-2b71ea197ec2'),
+  },
+  {
+    name: 'Дмитрий Орлов',
+    role: 'Хирург-имплантолог',
+    experience: '13 лет опыта',
+    specialization: 'Имплантация, костная пластика',
+    photo: doctorPhoto('photo-1612349317150-e413f6a5b16d'),
+  },
+  {
+    name: 'Мария Соколова',
+    role: 'Ортопед · виниры',
+    experience: '11 лет опыта',
+    specialization: 'E.max, цифровое моделирование',
+    photo: doctorPhoto('photo-1594824476967-48c8b964273f'),
+  },
+  {
+    name: 'Игорь Захаров',
+    role: 'Ортодонт',
+    experience: '12 лет опыта',
+    specialization: 'Элайнеры, брекеты',
+    photo: doctorPhoto('photo-1622253692010-333f2da6031d'),
+  },
+];
+
+
+================================================================================
+FILE: src/data/gallery.ts
+================================================================================
+const unsplash = (photoId: string, width = 1200): string =>
+  `https://images.unsplash.com/${photoId}?q=80&w=${width}&auto=format&fit=crop`;
+
+export interface GalleryItem {
+  src: string;
+  title: string;
+  subtitle: string;
+  /** Grid sizing classes for the asymmetric layout (kept literal for Tailwind). */
+  className: string;
+}
+
+export const GALLERY_ITEMS: GalleryItem[] = [
+  {
+    src: unsplash('photo-1629909613654-28e377c37b09', 1400),
+    title: 'Кабинет №1',
+    subtitle: 'Лечение под микроскопом',
+    className: 'aspect-[4/3] md:col-span-7 md:aspect-auto md:h-[520px]',
+  },
+  {
+    src: unsplash('photo-1519494026892-80bbd2d6fd0d', 1000),
+    title: 'Зона ожидания',
+    subtitle: 'Свет, воздух и тишина',
+    className: 'aspect-[4/3] md:col-span-5 md:aspect-auto md:h-[520px]',
+  },
+  {
+    src: unsplash('photo-1606811841689-23dfddce3e95', 1000),
+    title: 'Приём',
+    subtitle: 'Без боли и стресса',
+    className: 'aspect-[4/3] md:col-span-4 md:aspect-auto md:h-[380px]',
+  },
+  {
+    src: unsplash('photo-1666214280557-f1b5022eb634', 1000),
+    title: 'Консультация',
+    subtitle: 'План лечения за один визит',
+    className: 'aspect-[4/3] md:col-span-4 md:aspect-auto md:h-[380px] md:translate-y-10',
+  },
+  {
+    src: unsplash('photo-1588776814546-1ffcf47267a5', 1000),
+    title: 'Наши врачи',
+    subtitle: 'Команда из 14 специалистов',
+    className: 'aspect-[4/3] md:col-span-4 md:aspect-auto md:h-[380px]',
+  },
+  {
+    src: unsplash('photo-1631217868264-e5b90bb7e133', 1200),
+    title: 'Оборудование',
+    subtitle: '3D-томограф и CAD/CAM',
+    className: 'aspect-[4/3] md:col-span-5 md:aspect-auto md:h-[420px]',
+  },
+  {
+    src: unsplash('photo-1551601651-2a8555f1a136', 1200),
+    title: 'Хирургия',
+    subtitle: 'Операционная по стандарту стационара',
+    className: 'aspect-[4/3] md:col-span-7 md:aspect-auto md:h-[420px]',
+  },
+];
+
+export interface Review {
+  name: string;
+  service: string;
+  text: string;
+  stars: number;
+}
+
+/** Demo reviews — replace with real reviews only after patient consent. */
+export const REVIEWS: Review[] = [
+  {
+    name: 'Елена К.',
+    service: 'Виниры E.max',
+    text: 'Боялась стоматологов с детства. Здесь мне сначала показали 3D-модель улыбки, и только потом начали лечение. Результат — лучше, чем на макете.',
+    stars: 5,
+  },
+  {
+    name: 'Сергей В.',
+    service: 'Имплантация',
+    text: 'Поставили два импланта за один визит, на следующий день уже работал. Всё объясняли спокойным языком, без навязанных услуг. Цена не выросла в процессе.',
+    stars: 5,
+  },
+  {
+    name: 'Ольга М.',
+    service: 'Ортодонтия · элайнеры',
+    text: 'Носила элайнеры 11 месяцев. Каждые шесть недель — контроль и фото прогресса. Сейчас улыбаюсь на фотографиях так, как давно не могла.',
+    stars: 5,
+  },
+];
+
+
+================================================================================
+FILE: src/data/index.ts
+================================================================================
+/** Re-exported as a single entry point: `import { SERVICES } from './data'`. */
+export {
+  ADDRESS,
+  EMAIL,
+  IMAGES,
+  NAV_LINKS,
+  PHONE_DISPLAY,
+  PHONE_HREF,
+  WORKING_HOURS,
+} from './site';
+export type { NavLink } from './site';
+export { DOCTORS, SERVICES, SERVICE_OPTIONS } from './content';
+export type { Doctor, Service } from './content';
+export { GALLERY_ITEMS, REVIEWS } from './gallery';
+export type { GalleryItem, Review } from './gallery';
+
+
+================================================================================
+FILE: src/data/site.ts
+================================================================================
+/** Demo contact details — replace with real clinic data before launch. */
+export const PHONE_DISPLAY = '+7 (495) 120-45-67';
+export const PHONE_HREF = 'tel:+74951204567';
+export const EMAIL = 'hello@dentalforte.ru';
+export const ADDRESS = 'ул. Тверская, 12 · демонстрационный адрес';
+export const WORKING_HOURS = 'Пн–Пт 9:00–21:00 · Сб 10:00–18:00';
+
+export interface NavLink {
+  label: string;
+  href: string;
+}
+
+export const NAV_LINKS: NavLink[] = [
+  { label: 'Услуги', href: '#services' },
+  { label: 'Врачи', href: '#doctors' },
+  { label: 'Галерея', href: '#gallery' },
+  { label: 'Отзывы', href: '#reviews' },
+  { label: 'Контакты', href: '#contacts' },
+];
+
+/** Builds an optimized Unsplash URL. */
+const unsplash = (photoId: string, width = 1200): string =>
+  `https://images.unsplash.com/${photoId}?q=80&w=${width}&auto=format&fit=crop`;
+
+export const IMAGES = {
+  heroDoctor: unsplash('photo-1622253692010-333f2da6031d', 1100),
+  heroTreatment: unsplash('photo-1606811841689-23dfddce3e95', 900),
+  aboutClinic: unsplash('photo-1629909613654-28e377c37b09', 1200),
+  aboutConsultation: unsplash('photo-1666214280557-f1b5022eb634', 900),
+  ctaPortrait: unsplash('photo-1494790108377-be9c29b29330', 1800),
+  fallback: unsplash('photo-1606811841689-23dfddce3e95', 1000),
+} as const;
+
+
+================================================================================
+FILE: src/hooks/hooks.ts
+================================================================================
+import { useCallback, useEffect, useState } from 'react';
+
+/** Locks body scroll while `locked` is true (modals, mobile menu, lightbox). */
+export function useBodyLock(locked: boolean): void {
+  useEffect(() => {
+    if (!locked) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [locked]);
+}
+
+/** Subscribes `onKey` to keydown events while `active` is true. */
+export function useKeydown(active: boolean, onKey: (event: KeyboardEvent) => void): void {
+  useEffect(() => {
+    if (!active) return;
+
+    const listener = (event: KeyboardEvent) => onKey(event);
+    document.addEventListener('keydown', listener);
+    return () => document.removeEventListener('keydown', listener);
+  }, [active, onKey]);
+}
+
+/** True once the page is scrolled past `offset` pixels. */
+export function useScrolledPast(offset = 24): boolean {
+  const [scrolled, setScrolled] = useState(false);
+
+  const update = useCallback(() => {
+    setScrolled(window.scrollY > offset);
+  }, [offset]);
+
+  useEffect(() => {
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [update]);
+
+  return scrolled;
+}
+
+
+================================================================================
+FILE: src/hooks/index.ts
+================================================================================
+export { useBodyLock, useKeydown, useScrolledPast } from './hooks';
+
+
+================================================================================
+FILE: src/index.css
+================================================================================
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-pearl font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    background: #c6a15b;
+    color: #fff;
+  }
+}
+
+@layer components {
+  /* Shared page gutter + max width used by every section. */
+  .container-x {
+    @apply mx-auto max-w-7xl px-5 lg:px-8;
+  }
+}
+
+.texture-dots {
+  background-image: radial-gradient(rgba(14, 42, 43, 0.1) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+================================================================================
+FILE: src/main.tsx
+================================================================================
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import './index.css';
+
+const rootElement = document.getElementById('root');
+if (!rootElement) throw new Error('Root element #root not found');
+
+createRoot(rootElement).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+
